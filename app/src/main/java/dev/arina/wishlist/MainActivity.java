@@ -14,6 +14,10 @@ import androidx.core.view.WindowInsetsCompat;
 import java.util.ArrayList;
 import java.util.Locale;
 import android.content.Intent;
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -72,6 +76,38 @@ public class MainActivity extends AppCompatActivity {
             );
 
             startActivity(intent);
+        });
+        Button btnReminder = findViewById(R.id.btnReminder);
+
+        btnReminder.setOnClickListener(v -> {
+
+            if (Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(
+                            Manifest.permission.POST_NOTIFICATIONS
+                    ) != PackageManager.PERMISSION_GRANTED) {
+
+                requestPermissions(
+                        new String[]{
+                                Manifest.permission.POST_NOTIFICATIONS
+                        },
+                        101
+                );
+
+                return;
+            }
+
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    ReminderService.class
+            );
+
+            startForegroundService(intent);
+
+            Toast.makeText(
+                    this,
+                    "Reminder in 15 seconds",
+                    Toast.LENGTH_SHORT
+            ).show();
         });
     }
 
